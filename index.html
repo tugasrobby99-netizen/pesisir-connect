@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B3C5D">
+<title>Pesisir Connect – Desa Sukamandijaya</title>
+<!--
+  =====================================================================
+  PESISIR CONNECT
+  Aplikasi informasi & lapak digital untuk nelayan dan petambak
+  Desa Sukamandijaya, Kec. Ciasem, Kab. Subang, Jawa Barat (Pantura)
+
+  Developer : Robby Putra Pratama
+  Mata kuliah: Interaksi Manusia dan Komputer (IMK)
+
+  Cara pakai di VS Code:
+  1. Simpan file ini sebagai index.html
+  2. Pasang ekstensi "Live Server", klik kanan > Open with Live Server
+  3. Buka dari HP lewat alamat IP laptop (satu Wi-Fi) untuk uji di mobile
+  =====================================================================
+-->
+<style>
+:root{
+  --navy:#0B3C5D; --sea:#1B7F8C; --foam:#E6F4F1; --sand:#F4E4C1; --sand-d:#D9B778;
+  --coral:#F26B3A; --sun:#FFB703; --ink:#12263A; --muted:#4A6272; --white:#fff;
+  --ok:#1E9E5A; --warn:#E39B00; --bad:#D63B2F;
+  --card:#ffffff; --bg:#F1F8F8; --line:#CFE3E6;
+  --fs:17px; --r:18px;
+}
+body.contrast{
+  --navy:#001B33; --sea:#005A66; --foam:#FFFFFF; --bg:#FFFFFF; --card:#FFFFFF;
+  --ink:#000; --muted:#1A1A1A; --line:#000; --coral:#B83200; --sun:#FFD000;
+}
+body.big{--fs:20px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:var(--fs); color:var(--ink); line-height:1.45;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='70'><path d='M10 35c10-12 24-12 34 0-10 12-24 12-34 0zm34 0l12-9v18z' fill='%231B7F8C' fill-opacity='.10'/></svg>") ,
+    linear-gradient(#bfe6ea,#7cc2cc);
+  min-height:100vh;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{
+  max-width:520px; margin:0 auto; min-height:100vh; background:var(--bg);
+  position:relative; padding-bottom:92px; box-shadow:0 0 40px rgba(11,60,93,.35);
+}
+
+/* ---------- Header ---------- */
+.hero{
+  background:linear-gradient(180deg,var(--navy) 0%,var(--sea) 100%);
+  color:#fff; padding:14px 16px 56px; position:relative; overflow:hidden;
+}
+.hero .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{width:44px;height:44px;flex:none}
+.brand h1{margin:0;font-size:1.15em;line-height:1.1}
+.brand small{opacity:.85;font-size:.72em;display:block}
+.tools{display:flex;gap:6px}
+.tools button{
+  min-width:44px;min-height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.55);
+  background:rgba(255,255,255,.12);color:#fff;font-weight:700;cursor:pointer;
+}
+.tools button[aria-pressed="true"]{background:var(--sun);color:#12263A;border-color:var(--sun)}
+.sun{position:absolute;right:26px;top:70px;width:54px;height:54px;border-radius:50%;
+  background:var(--sun);box-shadow:0 0 0 10px rgba(255,183,3,.25);opacity:.9}
+.waves{position:absolute;left:0;right:0;bottom:-1px;height:44px;width:200%;
+  animation:drift 12s linear infinite}
+@keyframes drift{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.waves{animation:none}}
+.hello{margin:14px 0 0;position:relative;z-index:2}
+.hello b{font-size:1.25em;display:block}
+.hello span{opacity:.9;font-size:.85em}
+
+/* ---------- Layout ---------- */
+.screen{display:none;padding:0 14px 8px;margin-top:-30px;position:relative;z-index:3}
+.screen.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{
+  background:var(--card);border-radius:var(--r);padding:16px;margin:0 0 14px;
+  border:2px solid var(--line);box-shadow:0 6px 16px rgba(11,60,93,.10);
+}
+.card h2{margin:0 0 10px;font-size:1.1em;display:flex;align-items:center;gap:8px}
+.sub{color:var(--muted);font-size:.82em}
+
+/* Status melaut */
+.status{display:flex;gap:14px;align-items:center;color:#fff;border-radius:var(--r);padding:16px;margin-bottom:14px;border:3px solid rgba(0,0,0,.15)}
+.status.aman{background:var(--ok)} .status.waspada{background:var(--warn);color:#1b1300} .status.bahaya{background:var(--bad)}
+.status .big{font-size:2.4em;line-height:1}
+.status h2{margin:0;font-size:1.2em}
+.status p{margin:2px 0 0;font-size:.88em}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric{background:var(--foam);border-radius:14px;padding:12px;text-align:center;border:2px solid var(--line)}
+.metric .ic{font-size:1.7em}
+.metric .v{font-size:1.35em;font-weight:800;color:var(--navy)}
+.metric .l{font-size:.78em;color:var(--muted)}
+body.contrast .metric .v{color:#000}
+
+.shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.big-btn{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  min-height:92px;border-radius:var(--r);border:2px solid var(--navy);background:var(--card);
+  font-weight:800;color:var(--navy);cursor:pointer;box-shadow:0 4px 0 var(--navy);
+}
+.big-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--navy)}
+.big-btn .e{font-size:2em}
+body.contrast .big-btn{color:#000;border-color:#000;box-shadow:0 4px 0 #000}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 18px;
+  border-radius:14px;border:0;background:var(--coral);color:#fff;font-weight:800;cursor:pointer;
+  box-shadow:0 4px 0 rgba(0,0,0,.25);
+}
+.btn.sea{background:var(--sea)} .btn.ghost{background:transparent;color:var(--navy);border:2px solid var(--navy);box-shadow:none}
+.btn.full{width:100%}
+.btn:active{transform:translateY(2px)}
+.btn.small{min-height:44px;padding:0 12px;font-size:.9em}
+
+/* Harga */
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px}
+.chip{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--sea);background:#fff;color:var(--sea);font-weight:700;cursor:pointer}
+.chip.on{background:var(--sea);color:#fff}
+.price{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.price:last-child{border:0}
+.price .fish{font-size:1.9em;width:46px;text-align:center}
+.price .n{flex:1} .price .n b{display:block}
+.price .p{font-weight:800;color:var(--navy);text-align:right}
+.up{color:var(--ok);font-weight:700;font-size:.8em} .down{color:var(--bad);font-weight:700;font-size:.8em} .flat{color:var(--muted);font-size:.8em}
+body.contrast .price .p{color:#000}
+
+/* Lapak */
+.lapak{border:2px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;background:#fff;position:relative}
+.lapak .top{display:flex;gap:12px;align-items:center}
+.lapak .pic{font-size:2.2em;width:60px;height:60px;border-radius:14px;background:var(--foam);display:grid;place-items:center;border:2px solid var(--line)}
+.lapak h3{margin:0;font-size:1.05em}
+.tag{display:inline-block;background:var(--sand);color:#5b4210;border-radius:8px;padding:1px 8px;font-size:.75em;font-weight:700}
+.lapak .act{display:flex;gap:8px;margin-top:10px}
+.lapak .act .btn{flex:1}
+
+/* Form */
+label{display:block;font-weight:700;margin:12px 0 4px}
+input,select,textarea{
+  width:100%;min-height:50px;padding:10px 12px;border-radius:12px;border:2px solid var(--sea);background:#fff;
+}
+textarea{min-height:96px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+.inline{display:flex;gap:8px}
+.inline > *{flex:1}
+.hint{font-size:.8em;color:var(--muted);margin-top:4px}
+.err{color:var(--bad);font-weight:700;font-size:.85em;margin-top:6px;min-height:1.2em}
+
+/* Catatan */
+.sum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.sum div{background:var(--foam);border:2px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+.sum b{display:block;font-size:.95em;color:var(--navy)} .sum span{font-size:.72em;color:var(--muted)}
+.sum .laba b{color:var(--ok)} .sum .rugi b{color:var(--bad)}
+.rec{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.rec .x{background:none;border:0;font-size:1.3em;min-width:44px;min-height:44px;cursor:pointer}
+.in{color:var(--ok);font-weight:800} .out{color:var(--bad);font-weight:800}
+
+.empty{text-align:center;color:var(--muted);padding:18px 0}
+.empty .e{font-size:2.4em;display:block}
+
+/* Nav */
+nav{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;z-index:20;
+  display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:3px solid var(--navy);
+  padding-bottom:env(safe-area-inset-bottom,0);
+}
+nav button{
+  background:none;border:0;min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;font-size:.72em;font-weight:700;color:var(--muted);cursor:pointer;
+}
+nav button .e{font-size:2em;line-height:1}
+nav button[aria-current="page"]{color:#fff;background:var(--navy)}
+
+/* Splash */
+#splash{
+  position:fixed;inset:0;z-index:100;background:linear-gradient(180deg,#0B3C5D 0%,#1B7F8C 60%,#7cc2cc 100%);
+  color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;
+}
+#splash.hide{display:none}
+#splash svg.boat{width:min(78vw,340px);animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(8px) rotate(1.5deg)}}
+@media (prefers-reduced-motion:reduce){#splash svg.boat{animation:none}}
+#splash h1{margin:10px 0 2px;font-size:2em}
+#splash p{margin:4px 0;opacity:.95}
+#splash .dev{margin-top:18px;font-size:.85em;opacity:.9;border:1px solid rgba(255,255,255,.4);border-radius:12px;padding:8px 14px}
+#splash .btn{margin-top:18px;min-width:220px;min-height:58px;font-size:1.1em}
+
+footer.credit{text-align:center;color:var(--muted);font-size:.78em;padding:6px 16px 20px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:14px;z-index:60;font-weight:700;max-width:90%;display:none}
+.sos{background:#FFF1EE;border:2px solid var(--bad)}
+a{color:var(--sea);font-weight:700}
+
+/* ===== TEMA PREMIUM: navy tua + emas ===== */
+:root{--navy:#061F33;--sea:#0F5C6B;--foam:#EEF4F5;--gold:#C9A24B;--gold2:#EBD9A5;--coral:#8A6420;--sun:#E9C46A;--bg:#F6F8F9;--line:#E6DDC5;--r:22px}
+body{background:radial-gradient(circle at 20% 0%,#15606B 0,#061F33 60%)}
+.app{box-shadow:0 0 60px rgba(0,0,0,.55)}
+.hero{background:linear-gradient(160deg,#03121F 0%,#0A3550 55%,#15606B 100%);padding-bottom:62px}
+.brand h1,.card h2,#splash h1,.hello b{font-family:Georgia,"Times New Roman",serif;letter-spacing:.3px}
+.brand h1{color:var(--gold2)} .hello b{font-size:1.45em;color:#fff}
+.tools button{border-color:rgba(233,196,106,.7);background:rgba(255,255,255,.08)}
+.tools button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#061F33}
+.sun{background:radial-gradient(circle,#F7E3A1,#C9A24B);box-shadow:0 0 0 12px rgba(233,196,106,.18),0 0 50px rgba(233,196,106,.5)}
+.card{border:1px solid var(--line);box-shadow:0 12px 28px rgba(6,31,51,.10);border-radius:var(--r)}
+.card h2{color:var(--navy)}
+.metric,.sum div{background:linear-gradient(180deg,#fff,#EEF4F5);border:1px solid var(--line)}
+.big-btn{border:1px solid var(--gold);box-shadow:0 6px 14px rgba(6,31,51,.15);background:linear-gradient(180deg,#fff,#F3EBD7)}
+.big-btn.wide{grid-column:1/-1;flex-direction:row;gap:12px;min-height:76px;background:linear-gradient(120deg,#061F33,#15606B);color:var(--gold2);border-color:var(--gold)}
+.btn{background:linear-gradient(180deg,#A67C2E,#8A6420);box-shadow:0 4px 10px rgba(138,100,32,.4)}
+.btn.sea{background:linear-gradient(180deg,#1B7F8C,#0F5C6B)}
+.chip{border-color:var(--gold);color:var(--navy)} .chip.on{background:var(--navy);color:var(--gold2)}
+.status{border:1px solid rgba(233,196,106,.6);box-shadow:0 12px 26px rgba(6,31,51,.25)}
+nav{grid-template-columns:repeat(6,1fr);background:#061F33;border-top:2px solid var(--gold)}
+nav button{color:#B9C8D0;font-size:.66em;min-height:66px} nav button .e{font-size:1.8em}
+nav button[aria-current="page"]{background:linear-gradient(180deg,#0F3B57,#061F33);color:var(--gold2);box-shadow:inset 0 3px 0 var(--gold)}
+#splash{background:radial-gradient(circle at 70% 18%,#1B7F8C 0,#0A3550 45%,#03121F 100%)}
+#splash h1{color:var(--gold2);font-size:2.3em}
+#splash .dev{border-color:var(--gold);color:var(--gold2)}
+body.contrast .big-btn.wide{color:#fff}
+/* ===== Mancing ===== */
+.ring{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;flex:none;background:conic-gradient(var(--c,#1E9E5A) calc(var(--p)*1%),#E3EAEC 0)}
+.ring div{width:102px;height:102px;border-radius:50%;background:#fff;display:grid;place-content:center;text-align:center}
+.ring b{font-family:Georgia,serif;font-size:2em;line-height:1;color:var(--navy)} .ring span{font-size:.7em;color:var(--muted)}
+.fishTop{display:flex;gap:14px;align-items:center}
+.bars{display:flex;align-items:flex-end;gap:4px;height:92px;margin-top:8px}
+.bars i{flex:1;border-radius:6px 6px 2px 2px;background:#9CC3C9;position:relative;min-width:0}
+.bars i.best{background:linear-gradient(180deg,#E9C46A,#C9A24B)}
+.hrs{display:flex;gap:4px;font-size:.62em;color:var(--muted)} .hrs span{flex:1;text-align:center}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kv div{background:#F3F7F8;border:1px solid var(--line);border-radius:14px;padding:10px}
+.kv small{display:block;color:var(--muted);font-size:.74em} .kv b{color:var(--navy);font-size:1.02em}
+.tip{padding:8px 0;border-bottom:1px dashed var(--line)} .tip:last-child{border:0}
+</style>
+</head>
+<body>
+
+<!-- ============ SPLASH ============ -->
+<div id="splash" role="dialog" aria-label="Selamat datang">
+  <svg class="boat" viewBox="0 0 340 200" aria-hidden="true">
+    <circle cx="270" cy="50" r="30" fill="#FFB703"/>
+    <path d="M0 150 Q42 130 85 150 T170 150 T255 150 T340 150 V200 H0Z" fill="#7cc2cc" opacity=".6"/>
+    <g>
+      <path d="M70 120 H250 L228 158 H98Z" fill="#F26B3A"/>
+      <path d="M70 120 H250 L246 128 H74Z" fill="#fff"/>
+      <rect x="156" y="62" width="6" height="58" fill="#F4E4C1"/>
+      <path d="M162 64 L226 112 H162Z" fill="#F4E4C1"/>
+      <path d="M156 78 L106 112 H156Z" fill="#fff" opacity=".9"/>
+      <rect x="196" y="98" width="30" height="22" fill="#0B3C5D"/>
+    </g>
+    <path d="M0 160 Q42 142 85 160 T170 160 T255 160 T340 160 V200 H0Z" fill="#1B7F8C"/>
+    <g fill="#F4E4C1"><path d="M30 182c9-10 20-10 30 0-10 10-21 10-30 0zm30 0l10-8v16z"/><path d="M250 176c7-8 16-8 24 0-8 8-17 8-24 0zm24 0l8-6v12z"/></g>
+  </svg>
+  <h1>Pesisir Connect</h1>
+  <p>Teman nelayan &amp; petambak Pantura</p>
+  <p class="sub" style="color:#fff;opacity:.85">Desa Sukamandijaya · Ciasem · Subang</p>
+  <button class="btn" id="startBtn">⚓ Mulai</button>
+  <div class="dev">Dikembangkan oleh <b>Robby Putra Pratama</b></div>
+</div>
+
+<div class="app" id="app">
+  <!-- ============ HEADER ============ -->
+  <header class="hero">
+    <div class="row">
+      <div class="brand">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#fff"/><path d="M8 26c7-10 18-10 26 0-8 10-19 10-26 0zm26 0l8-7v14z" fill="#1B7F8C"/><circle cx="16" cy="24" r="1.8" fill="#fff"/><path d="M4 36q5-4 10 0t10 0 10 0 10 0" stroke="#F26B3A" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+        <div><h1>Pesisir Connect</h1><small>Sukamandijaya · Ciasem · Subang</small></div>
+      </div>
+      <div class="tools">
+        <button id="tSound" aria-pressed="true" aria-label="Suara ombak dan angin" title="Suara">🔊</button>
+        <button id="tLang" aria-label="Ganti bahasa" title="Bahasa">ID</button>
+        <button id="tFont" aria-pressed="false" aria-label="Huruf besar" title="Huruf besar">A+</button>
+        <button id="tContrast" aria-pressed="false" aria-label="Mode terang di bawah matahari" title="Kontras tinggi">◐</button>
+      </div>
+    </div>
+    <div class="sun" aria-hidden="true"></div>
+    <p class="hello"><b id="greet">Selamat pagi</b><span data-i="tagline">Siap melaut hari ini?</span></p>
+    <svg class="waves" viewBox="0 0 1200 44" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 22 Q75 0 150 22 T300 22 T450 22 T600 22 T750 22 T900 22 T1050 22 T1200 22 V44 H0Z" fill="#F1F8F8"/>
+    </svg>
+  </header>
+
+  <!-- ============ BERANDA ============ -->
+  <section class="screen active" id="s-home" aria-label="Beranda">
+    <div class="status aman" id="status" role="status" aria-live="polite">
+      <div class="big" id="stIcon">⛵</div>
+      <div><h2 id="stTitle">Memeriksa kondisi laut…</h2><p id="stText">Mohon tunggu sebentar.</p></div>
+    </div>
+
+    <div class="card">
+      <h2>🌊 <span data-i="seaNow">Kondisi Laut Sekarang</span></h2>
+      <div class="grid2">
+        <div class="metric"><div class="ic">🌡️</div><div class="v" id="mTemp">–</div><div class="l" data-i="temp">Suhu</div></div>
+        <div class="metric"><div class="ic">💨</div><div class="v" id="mWind">–</div><div class="l" data-i="wind">Angin</div></div>
+        <div class="metric"><div class="ic">🌊</div><div class="v" id="mWave">–</div><div class="l" data-i="wave">Tinggi gelombang</div></div>
+        <div class="metric"><div class="ic" id="mWxIc">⛅</div><div class="v" id="mWx" style="font-size:1rem">–</div><div class="l" data-i="weather">Cuaca</div></div>
+      </div>
+      <p class="sub" id="srcNote" style="margin:10px 0 0"></p>
+    </div>
+
+    <div class="shortcuts"><button class="big-btn wide" data-go="mancing"><span class="e">🎣</span><span>Info Mancing Hari Ini</span></button>
+      <button class="big-btn" data-go="harga"><span class="e">🐟</span><span data-i="navPrice">Harga Ikan</span></button>
+      <button class="big-btn" data-go="lapak"><span class="e">🛒</span><span data-i="navShop">Lapak</span></button>
+      <button class="big-btn" data-go="catatan"><span class="e">📒</span><span data-i="navNote">Catatan</span></button>
+      <button class="big-btn" data-go="lapor"><span class="e">📢</span><span data-i="navReport">Lapor</span></button>
+    </div>
+
+    <div class="card">
+      <h2>🐟 <span data-i="topPrice">Harga Hari Ini</span></h2>
+      <div id="homePrices"></div>
+      <button class="btn ghost full" data-go="harga" style="margin-top:8px" data-i="seeAll">Lihat semua harga</button>
+    </div>
+
+    <div class="card sos">
+      <h2>🆘 <span data-i="emergency">Darurat di Laut</span></h2>
+      <p style="margin:0 0 10px">Hubungi <b>Basarnas: 115</b> (bebas pulsa). Sebutkan lokasi, jumlah orang, dan kondisi perahu.</p>
+      <a class="btn full" href="tel:115" style="text-decoration:none;color:#fff">📞 Telepon 115</a>
+    </div>
+  </section>
+
+  <!-- ============ HARGA ============ -->
+  <section class="screen" id="s-harga" aria-label="Harga">
+    <div class="card">
+      <h2>🐟 <span data-i="priceTitle">Harga Ikan &amp; Udang</span></h2>
+      <p class="sub" style="margin-top:-4px">Harga contoh (demo). Nanti dapat dihubungkan ke data TPI / pengepul desa.</p>
+      <div class="chips" id="chips" role="tablist"></div>
+      <div id="priceList"></div>
+      <p class="sub" id="priceDate"></p>
+    </div>
+  </section>
+
+  <!-- ============ LAPAK ============ -->
+  <section class="screen" id="s-lapak" aria-label="Lapak">
+    <div class="card">
+      <h2>➕ <span data-i="addShop">Pasang Hasil Tangkapan</span></h2>
+      <form id="lapakForm" novalidate>
+        <label for="lNama">Nama Anda</label>
+        <input id="lNama" autocomplete="name" placeholder="contoh: Pak Darto">
+        <label for="lJenis">Jenis ikan / udang</label>
+        <select id="lJenis"></select>
+        <div class="inline">
+          <div><label for="lBerat">Berat (kg)</label><input id="lBerat" type="number" inputmode="decimal" min="1" placeholder="50"></div>
+          <div><label for="lHarga">Harga per kg (Rp)</label><input id="lHarga" type="number" inputmode="numeric" min="1000" placeholder="28000"></div>
+        </div>
+        <label for="lWa">Nomor WhatsApp</label>
+        <input id="lWa" type="tel" inputmode="tel" placeholder="08123456789">
+        <p class="hint">Contoh: 08xxxxxxxxxx. Pembeli akan menghubungi Anda lewat WhatsApp.</p>
+        <div class="err" id="lErr" role="alert"></div>
+        <button class="btn full" type="submit">✅ Pasang di Lapak</button>
+      </form>
+    </div>
+    <h2 style="margin:6px 4px 10px;font-size:1.1em">🛒 <span data-i="shopList">Lapak Hari Ini</span></h2>
+    <div id="lapakList"></div>
+  </section>
+
+  <!-- ============ MANCING ============ -->
+  <section class="screen" id="s-mancing" aria-label="Mancing">
+    <div class="card">
+      <h2>🎣 Prediksi Mancing</h2>
+      <div class="fishTop">
+        <div class="ring" id="fRing" style="--p:0"><div><b id="fScore">–</b><span>dari 100</span></div></div>
+        <div><b id="fLabel" style="font-size:1.2em;font-family:Georgia,serif">Memuat…</b><p class="sub" id="fWhy" style="margin:4px 0 0"></p></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>⏰ Jam Terbaik Hari Ini</h2>
+      <div class="bars" id="fBars"></div><div class="hrs" id="fHrs"></div>
+      <p class="sub" id="fBest" style="margin:10px 0 0"></p>
+    </div>
+    <div class="card">
+      <h2>🌊 Keadaan Air &amp; Cuaca</h2>
+      <div class="kv">
+        <div><small>Suhu air laut</small><b id="kSst">–</b></div>
+        <div><small>Tinggi gelombang</small><b id="kWave">–</b></div>
+        <div><small>Kejernihan air (perkiraan)</small><b id="kClear">–</b></div>
+        <div><small>Peluang hujan</small><b id="kRain">–</b></div>
+        <div><small>Angin</small><b id="kWind">–</b></div>
+        <div><small>Tekanan udara</small><b id="kPres">–</b></div>
+        <div><small>Pasang tinggi berikutnya</small><b id="kHigh">–</b></div>
+        <div><small>Surut berikutnya</small><b id="kLow">–</b></div>
+        <div><small>Fase bulan</small><b id="kMoon">–</b></div>
+        <div><small>Arus (perkiraan)</small><b id="kFlow">–</b></div>
+      </div>
+      <p class="sub" id="fSrc" style="margin:10px 0 0"></p>
+    </div>
+    <div class="card">
+      <h2>💡 Saran Pemancing</h2>
+      <div id="fTips"></div>
+    </div>
+    <div class="card sos">
+      <h2>🦺 Keselamatan</h2>
+      <div class="tip">Pakai pelampung, jangan memancing di ujung dermaga saat ombak tinggi atau air naik (rob).</div>
+      <div class="tip">Ada petir? Segera menjauh dari pantai, tambak terbuka, dan joran logam.</div>
+      <div class="tip">Darurat: <a href="tel:115">Basarnas 115</a></div>
+    </div>
+  </section>
+
+  <!-- ============ CATATAN ============ -->
+  <section class="screen" id="s-catatan" aria-label="Catatan">
+    <div class="card">
+      <h2>📒 <span data-i="noteTitle">Catatan Hasil &amp; Uang</span></h2>
+      <div class="sum">
+        <div><b id="sIn">Rp0</b><span>Pemasukan</span></div>
+        <div><b id="sOut">Rp0</b><span>Pengeluaran</span></div>
+        <div id="sNetBox" class="laba"><b id="sNet">Rp0</b><span>Sisa</span></div>
+      </div>
+      <form id="noteForm" novalidate>
+        <label>Jenis catatan</label>
+        <div class="inline">
+          <button type="button" class="chip on" id="tIn">💰 Pemasukan</button>
+          <button type="button" class="chip" id="tOut">⛽ Pengeluaran</button>
+        </div>
+        <label for="nItem">Keterangan</label>
+        <div class="inline" style="align-items:stretch">
+          <input id="nItem" placeholder="contoh: jual bandeng / beli solar" style="flex:1 1 auto">
+          <button type="button" class="btn sea" id="micBtn" style="flex:0 0 58px;padding:0" aria-label="Isi dengan suara">🎤</button>
+        </div>
+        <label for="nNilai">Jumlah uang (Rp)</label>
+        <input id="nNilai" type="number" inputmode="numeric" min="1" placeholder="500000">
+        <div class="err" id="nErr" role="alert"></div>
+        <button class="btn full" type="submit">💾 Simpan Catatan</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>🗒️ <span data-i="history">Riwayat</span></h2>
+      <div id="noteList"></div>
+    </div>
+  </section>
+
+  <!-- ============ LAPOR ============ -->
+  <section class="screen" id="s-lapor" aria-label="Lapor">
+    <div class="card">
+      <h2>📢 <span data-i="reportTitle">Lapor ke Perangkat Desa</span></h2>
+      <form id="reportForm" novalidate>
+        <label for="rJenis">Apa yang dilaporkan?</label>
+        <select id="rJenis">
+          <option>🌊 Banjir rob / air naik</option>
+          <option>🏖️ Abrasi pantai</option>
+          <option>🛣️ Jalan / dermaga rusak</option>
+          <option>🗑️ Sampah menumpuk</option>
+          <option>💡 Lampu jalan mati</option>
+          <option>📝 Lainnya</option>
+        </select>
+        <label for="rLokasi">Lokasi (dusun / RT / RW)</label>
+        <input id="rLokasi" placeholder="contoh: Dusun Pesisir, RT 02/RW 01">
+        <label for="rIsi">Ceritakan singkat</label>
+        <textarea id="rIsi" placeholder="Tulis kejadiannya…"></textarea>
+        <label for="rWa">WhatsApp perangkat desa</label>
+        <input id="rWa" type="tel" inputmode="tel" placeholder="62812xxxxxxx (ubah sesuai nomor desa)">
+        <div class="err" id="rErr" role="alert"></div>
+        <button class="btn full" type="submit">📤 Kirim lewat WhatsApp</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>🕘 <span data-i="myReports">Laporan Saya</span></h2>
+      <div id="reportList"></div>
+    </div>
+  </section>
+
+  <footer class="credit">
+    Pesisir Connect v2.0 · Dikembangkan oleh <b>Robby Putra Pratama</b><br>
+    Tugas Individu IMK · Desa Sukamandijaya, Ciasem, Subang
+  </footer>
+
+  <nav aria-label="Menu utama">
+    <button data-go="home" aria-current="page"><span class="e">🏠</span><span data-i="navHome">Beranda</span></button>
+    <button data-go="harga"><span class="e">🐟</span><span data-i="navPrice">Harga</span></button>
+    <button data-go="lapak"><span class="e">🛒</span><span data-i="navShop">Lapak</span></button>
+    <button data-go="mancing"><span class="e">🎣</span><span>Mancing</span></button>
+    <button data-go="catatan"><span class="e">📒</span><span data-i="navNote">Catatan</span></button>
+    <button data-go="lapor"><span class="e">📢</span><span data-i="navReport">Lapor</span></button>
+  </nav>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* =====================================================================
+   PESISIR CONNECT – Robby Putra Pratama
+   Semua data pengguna disimpan di perangkat (localStorage).
+   ===================================================================== */
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const rp = n => 'Rp' + Math.round(n).toLocaleString('id-ID');
+
+/* ---------- penyimpanan aman ---------- */
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('pc_'+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('pc_'+k, JSON.stringify(v)); }catch(e){} }
+};
+
+/* ---------- bahasa (Indonesia / Sunda) ---------- */
+const T = {
+  id:{ tagline:'Siap melaut hari ini?', seaNow:'Kondisi Laut Sekarang', temp:'Suhu', wind:'Angin', wave:'Tinggi gelombang', weather:'Cuaca',
+       navHome:'Beranda', navPrice:'Harga', navShop:'Lapak', navNote:'Catatan', navReport:'Lapor', topPrice:'Harga Hari Ini', seeAll:'Lihat semua harga',
+       emergency:'Darurat di Laut', priceTitle:'Harga Ikan & Udang', addShop:'Pasang Hasil Tangkapan', shopList:'Lapak Hari Ini',
+       noteTitle:'Catatan Hasil & Uang', history:'Riwayat', reportTitle:'Lapor ke Perangkat Desa', myReports:'Laporan Saya',
+       g1:'Selamat pagi', g2:'Selamat siang', g3:'Selamat sore', g4:'Selamat malam' },
+  su:{ tagline:'Siap ka laut ayeuna?', seaNow:'Kaayaan Laut Ayeuna', temp:'Hawa', wind:'Angin', wave:'Jangkungna ombak', weather:'Cuaca',
+       navHome:'Imah', navPrice:'Harga', navShop:'Lapak', navNote:'Catetan', navReport:'Lapor', topPrice:'Harga Poé Ieu', seeAll:'Tingali sadaya harga',
+       emergency:'Darurat di Laut', priceTitle:'Harga Lauk & Udang', addShop:'Pasang Hasil Néwak', shopList:'Lapak Poé Ieu',
+       noteTitle:'Catetan Hasil & Artos', history:'Riwayat', reportTitle:'Lapor ka Aparat Désa', myReports:'Laporan Abdi',
+       g1:'Wilujeng énjing', g2:'Wilujeng siang', g3:'Wilujeng sonten', g4:'Wilujeng wengi' }
+};
+let lang = store.get('lang','id');
+function applyLang(){
+  $$('[data-i]').forEach(el => { const t = T[lang][el.dataset.i]; if(t) el.textContent = t; });
+  $('#tLang').textContent = lang.toUpperCase();
+  document.documentElement.lang = lang === 'su' ? 'su' : 'id';
+  const h = new Date().getHours();
+  $('#greet').textContent = T[lang][ h<11?'g1' : h<15?'g2' : h<18?'g3' : 'g4' ];
+}
+$('#tLang').onclick = () => { lang = lang==='id' ? 'su' : 'id'; store.set('lang', lang); applyLang(); };
+
+/* ---------- aksesibilitas: huruf besar & kontras tinggi ---------- */
+function setPref(key, cls, btn){
+  const on = store.get(key,false);
+  document.body.classList.toggle(cls, on);
+  btn.setAttribute('aria-pressed', on);
+}
+$('#tFont').onclick = () => { store.set('big', !store.get('big',false)); setPref('big','big',$('#tFont')); };
+$('#tContrast').onclick = () => { store.set('contrast', !store.get('contrast',false)); setPref('contrast','contrast',$('#tContrast')); };
+setPref('big','big',$('#tFont')); setPref('contrast','contrast',$('#tContrast'));
+
+/* ---------- navigasi ---------- */
+function go(name){
+  $$('.screen').forEach(s => s.classList.toggle('active', s.id === 's-'+name));
+  $$('nav button').forEach(b => { if(b.dataset.go===name) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+  window.scrollTo({top:0, behavior:'smooth'});
+  if(location.hash !== '#'+name) history.replaceState(null,'','#'+name);
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if(b) go(b.dataset.go); });
+
+function toast(msg){
+  try{ SFX.play(/^(✅|💾|📤)/.test(msg)?'ok':'tap'); }catch(e){}
+  const t = $('#toast'); t.textContent = msg; t.style.display = 'block';
+  clearTimeout(toast.id); toast.id = setTimeout(()=> t.style.display='none', 2600);
+}
+
+/* =====================================================================
+   DATA HARGA (contoh) – ganti dengan data asli dari TPI/pengepul desa
+   ===================================================================== */
+const HARGA = [
+  {k:'laut',   e:'🐟', n:'Ikan Kembung', p:32000, t:+1000},
+  {k:'laut',   e:'🐟', n:'Ikan Tongkol', p:25000, t:0},
+  {k:'laut',   e:'🐠', n:'Ikan Teri',    p:70000, t:-2000},
+  {k:'laut',   e:'🦑', n:'Cumi-cumi',    p:60000, t:+3000},
+  {k:'laut',   e:'🦀', n:'Rajungan',     p:90000, t:+5000},
+  {k:'tambak', e:'🐟', n:'Ikan Bandeng', p:28000, t:+500},
+  {k:'tambak', e:'🦐', n:'Udang Vaname (size 50)', p:65000, t:-1500},
+  {k:'tambak', e:'🦐', n:'Udang Windu',  p:110000,t:0},
+  {k:'tambak', e:'🐟', n:'Ikan Nila',    p:27000, t:0}
+];
+let filter = 'semua';
+function renderChips(){
+  const list = [['semua','Semua'],['laut','🌊 Ikan Laut'],['tambak','🏞️ Tambak']];
+  $('#chips').innerHTML = list.map(([k,l]) => `<button class="chip ${k===filter?'on':''}" data-f="${k}">${l}</button>`).join('');
+  $$('#chips .chip').forEach(c => c.onclick = () => { filter = c.dataset.f; renderChips(); renderPrices(); });
+}
+function priceRow(x){
+  const tr = x.t>0 ? `<span class="up">▲ naik ${rp(x.t)}</span>` : x.t<0 ? `<span class="down">▼ turun ${rp(-x.t)}</span>` : `<span class="flat">● tetap</span>`;
+  return `<div class="price"><div class="fish">${x.e}</div><div class="n"><b>${x.n}</b>${tr}</div><div class="p">${rp(x.p)}<div class="sub">/kg</div></div></div>`;
+}
+function renderPrices(){
+  $('#priceList').innerHTML = HARGA.filter(x => filter==='semua' || x.k===filter).map(priceRow).join('');
+  $('#priceDate').textContent = 'Diperbarui: ' + new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}) + ' (data contoh)';
+  $('#homePrices').innerHTML = HARGA.slice(5,8).map(priceRow).join('');
+  $('#lJenis').innerHTML = HARGA.map(x => `<option>${x.e} ${x.n}</option>`).join('');
+}
+
+/* =====================================================================
+   CUACA & GELOMBANG – Open-Meteo (gratis, tanpa API key)
+   Titik: laut utara Ciasem. Jika offline, tampil data contoh.
+   ===================================================================== */
+const LAT = -6.20, LON = 107.73;
+const WX = c => c===0?['☀️','Cerah'] : c<=2?['🌤️','Cerah berawan'] : c===3?['☁️','Berawan'] : c<=48?['🌫️','Berkabut'] :
+  c<=57?['🌦️','Gerimis'] : c<=67?['🌧️','Hujan'] : c<=82?['🌦️','Hujan lokal'] : c>=95?['⛈️','Badai petir'] : ['⛅','Berawan'];
+
+async function loadSea(){
+  let d = {temp:30, wind:14, wave:0.6, code:2, live:false};
+  try{
+    const ctl = new AbortController(); setTimeout(()=>ctl.abort(), 7000);
+    const [a,b] = await Promise.all([
+      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,wind_speed_10m,weather_code&timezone=Asia%2FBangkok`,{signal:ctl.signal}).then(r=>r.json()),
+      fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${LAT}&longitude=${LON}&current=wave_height&timezone=Asia%2FBangkok`,{signal:ctl.signal}).then(r=>r.json())
+    ]);
+    d = { temp:a.current.temperature_2m, wind:a.current.wind_speed_10m, code:a.current.weather_code,
+          wave:(b.current && b.current.wave_height) ?? 0.6, live:true };
+  }catch(e){ /* offline → pakai data contoh */ }
+  showSea(d);
+}
+function showSea(d){
+  const [ic, tx] = WX(d.code);
+  $('#mTemp').textContent = Math.round(d.temp) + '°C';
+  $('#mWind').textContent = Math.round(d.wind) + ' km/j';
+  $('#mWave').textContent = d.wave.toFixed(1) + ' m';
+  $('#mWx').textContent = tx; $('#mWxIc').textContent = ic;
+  $('#srcNote').textContent = d.live ? 'Sumber: Open-Meteo (data langsung). Tetap cek BMKG sebelum melaut.' : 'Tidak ada internet – menampilkan data contoh. Cek BMKG sebelum melaut.';
+
+  const bahaya = d.wave>=2.5 || d.wind>=40 || d.code>=95;
+  const waspada = d.wave>=1.25 || d.wind>=25;
+  try{ SFX.level(bahaya?2:waspada?1:0); if(bahaya) SFX.play('warn'); }catch(e){}
+  const s = $('#status');
+  s.className = 'status ' + (bahaya?'bahaya': waspada?'waspada':'aman');
+  $('#stIcon').textContent = bahaya ? '⛔' : waspada ? '⚠️' : '⛵';
+  $('#stTitle').textContent = bahaya ? 'BAHAYA – Jangan melaut' : waspada ? 'WASPADA – Hati-hati' : 'AMAN untuk melaut';
+  $('#stText').textContent = bahaya ? 'Gelombang tinggi / angin kencang / badai. Tunda melaut dan amankan perahu.'
+    : waspada ? 'Gelombang atau angin cukup kuat. Perahu kecil sebaiknya tidak jauh dari pantai.'
+    : 'Gelombang rendah dan angin tenang. Tetap bawa pelampung.';
+}
+
+/* =====================================================================
+   LAPAK DIGITAL
+   ===================================================================== */
+const SEED = [
+  {id:'s1', nama:'Pak Darto (contoh)', jenis:'🐟 Ikan Kembung', kg:80,  harga:31000, wa:'6281200000001', seed:true},
+  {id:'s2', nama:'Bu Sari (contoh)',   jenis:'🦐 Udang Vaname (size 50)', kg:35, harga:64000, wa:'6281200000002', seed:true}
+];
+const normWa = n => { n = n.replace(/\D/g,''); return n.startsWith('0') ? '62'+n.slice(1) : n; };
+function renderLapak(){
+  const items = [...store.get('lapak',[]), ...SEED];
+  $('#lapakList').innerHTML = items.map(x => {
+    const emoji = [...x.jenis][0];
+    const msg = encodeURIComponent(`Halo ${x.nama.replace(' (contoh)','')}, saya lihat di Pesisir Connect: ${x.jenis.slice(2)} ${x.kg} kg @ ${rp(x.harga)}/kg. Apakah masih ada?`);
+    return `<div class="lapak"><div class="top"><div class="pic">${emoji}</div>
+      <div><h3>${x.jenis.replace(/^\S+\s/,'')}</h3><div class="sub">${x.nama}</div>
+      <span class="tag">${x.kg} kg</span> <span class="tag">${rp(x.harga)}/kg</span></div></div>
+      <div class="act"><a class="btn sea" style="text-decoration:none;color:#fff" target="_blank" rel="noopener" href="https://wa.me/${normWa(x.wa)}?text=${msg}">💬 Pesan via WhatsApp</a>
+      ${x.seed ? '' : `<button class="btn ghost" data-del="${x.id}" aria-label="Hapus lapak">🗑️</button>`}</div></div>`;
+  }).join('');
+  $$('[data-del]').forEach(b => b.onclick = () => {
+    if(!confirm('Hapus lapak ini?')) return;
+    store.set('lapak', store.get('lapak',[]).filter(x => x.id !== b.dataset.del)); renderLapak(); toast('Lapak dihapus');
+  });
+}
+$('#lapakForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const nama=$('#lNama').value.trim(), kg=+$('#lBerat').value, harga=+$('#lHarga').value, wa=$('#lWa').value.trim();
+  const err = !nama ? 'Isi nama Anda.' : !(kg>0) ? 'Isi berat (kg).' : !(harga>=1000) ? 'Isi harga per kg.' : normWa(wa).length<10 ? 'Nomor WhatsApp belum benar.' : '';
+  $('#lErr').textContent = err; if(err) return;
+  const list = store.get('lapak',[]);
+  list.unshift({id:'l'+Date.now(), nama, jenis:$('#lJenis').value, kg, harga, wa});
+  store.set('lapak', list); e.target.reset(); renderLapak(); toast('✅ Lapak berhasil dipasang');
+});
+
+/* =====================================================================
+   CATATAN HASIL & KEUANGAN
+   ===================================================================== */
+let tipe = 'in';
+$('#tIn').onclick  = () => { tipe='in';  $('#tIn').classList.add('on');  $('#tOut').classList.remove('on'); };
+$('#tOut').onclick = () => { tipe='out'; $('#tOut').classList.add('on'); $('#tIn').classList.remove('on'); };
+function renderNotes(){
+  const list = store.get('notes',[]);
+  const inn = list.filter(x=>x.t==='in').reduce((a,x)=>a+x.v,0), out = list.filter(x=>x.t==='out').reduce((a,x)=>a+x.v,0), net = inn-out;
+  $('#sIn').textContent = rp(inn); $('#sOut').textContent = rp(out); $('#sNet').textContent = rp(net);
+  $('#sNetBox').className = net>=0 ? 'laba' : 'rugi';
+  $('#noteList').innerHTML = list.length ? list.map(x => `
+    <div class="rec"><div><b>${x.t==='in'?'💰':'⛽'} ${x.i}</b><div class="sub">${new Date(x.d).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}</div></div>
+    <div class="${x.t}">${x.t==='in'?'+':'−'}${rp(x.v)}</div><button class="x" data-nd="${x.d}" aria-label="Hapus">🗑️</button></div>`).join('')
+    : `<div class="empty"><span class="e">🪣</span>Belum ada catatan.</div>`;
+  $$('[data-nd]').forEach(b => b.onclick = () => { store.set('notes', store.get('notes',[]).filter(x => String(x.d)!==b.dataset.nd)); renderNotes(); });
+}
+$('#noteForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const i=$('#nItem').value.trim(), v=+$('#nNilai').value;
+  const err = !i ? 'Isi keterangan.' : !(v>0) ? 'Isi jumlah uang.' : '';
+  $('#nErr').textContent = err; if(err) return;
+  const list = store.get('notes',[]); list.unshift({t:tipe, i, v, d:Date.now()}); store.set('notes', list);
+  e.target.reset(); renderNotes(); toast('💾 Catatan tersimpan');
+});
+/* input suara (Chrome / Android) */
+$('#micBtn').onclick = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ toast('Perangkat ini belum mendukung input suara'); return; }
+  const r = new SR(); r.lang = 'id-ID'; r.interimResults = false;
+  toast('🎤 Silakan bicara…');
+  r.onresult = ev => { $('#nItem').value = ev.results[0][0].transcript; };
+  r.onerror = () => toast('Suara tidak terdengar, coba lagi');
+  r.start();
+};
+
+/* =====================================================================
+   LAPOR KE DESA
+   ===================================================================== */
+function renderReports(){
+  const list = store.get('reports',[]);
+  $('#reportList').innerHTML = list.length ? list.map(x => `
+    <div class="rec"><div><b>${x.j}</b><div class="sub">${x.l} · ${new Date(x.d).toLocaleDateString('id-ID',{day:'numeric',month:'short'})}</div></div><span class="tag">Terkirim</span></div>`).join('')
+    : `<div class="empty"><span class="e">📭</span>Belum ada laporan.</div>`;
+}
+$('#reportForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const j=$('#rJenis').value, l=$('#rLokasi').value.trim(), s=$('#rIsi').value.trim(), wa=normWa($('#rWa').value);
+  const err = !l ? 'Isi lokasi kejadian.' : !s ? 'Ceritakan kejadiannya.' : wa.length<10 ? 'Isi nomor WhatsApp perangkat desa.' : '';
+  $('#rErr').textContent = err; if(err) return;
+  const text = encodeURIComponent(`*Laporan Warga – Pesisir Connect*\nJenis: ${j}\nLokasi: ${l}\nIsi: ${s}`);
+  const list = store.get('reports',[]); list.unshift({j,l,d:Date.now()}); store.set('reports',list);
+  renderReports(); window.open(`https://wa.me/${wa}?text=${text}`,'_blank'); e.target.reset(); toast('📤 Laporan dibuka di WhatsApp');
+});
+
+
+/* =====================================================================
+   INFO MANCING – Open-Meteo (cuaca + laut). Offline: data contoh.
+   ===================================================================== */
+function moonInfo(){
+  const jd=Date.now()/86400000+2440587.5, age=(((jd-2451550.1)/29.530588853)%1+1)%1, i=Math.round(age*8)%8;
+  return {e:['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'][i], n:['Bulan baru','Sabit awal','Setengah awal','Cembung awal','Purnama','Cembung akhir','Setengah akhir','Sabit akhir'][i], strong:i===0||i===4};
+}
+const iso = d => { const z=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:00`; };
+function synth(){
+  const d0=new Date(); d0.setHours(0,0,0,0); const o={t:[],wave:[],sst:[],sea:[],wind:[],pop:[],pres:[],live:false};
+  for(let h=0;h<48;h++){ const d=new Date(d0.getTime()+h*36e5);
+    o.t.push(iso(d)); o.wave.push(0.4+0.6*Math.max(0,Math.sin((h%24-9)/14*Math.PI))); o.sst.push(29.5); o.sea.push(0.45*Math.sin(h/12.4*Math.PI*2));
+    o.wind.push(8+16*Math.max(0,Math.sin((h%24-8)/16*Math.PI))); o.pop.push(h%24>=15&&h%24<=19?55:10); o.pres.push(1010+2*Math.sin(h/9)); }
+  return o;
+}
+async function getFishData(){
+  try{
+    const ctl=new AbortController(); setTimeout(()=>ctl.abort(),8000);
+    const [m,w]=await Promise.all([
+      fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${LAT}&longitude=${LON}&hourly=wave_height,sea_surface_temperature,sea_level_height_msl&forecast_days=2&timezone=Asia%2FBangkok`,{signal:ctl.signal}).then(r=>r.json()),
+      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=wind_speed_10m,precipitation_probability,surface_pressure&forecast_days=2&timezone=Asia%2FBangkok`,{signal:ctl.signal}).then(r=>r.json())
+    ]);
+    return {t:m.hourly.time,wave:m.hourly.wave_height,sst:m.hourly.sea_surface_temperature,sea:m.hourly.sea_level_height_msl,
+            wind:w.hourly.wind_speed_10m,pop:w.hourly.precipitation_probability,pres:w.hourly.surface_pressure,live:true};
+  }catch(e){ return synth(); }
+}
+function fScoreAt(D,i){
+  let s=100; const w=D.wave[i]??0.6, v=D.wind[i]??12, p=D.pop[i]??10;
+  s-= w>=1.5?60 : w>=1.0?35 : w>=0.7?12 : 0;
+  s-= v>=30?50 : v>=22?28 : v>=15?10 : 0;
+  s-= p>=70?30 : p>=40?12 : 0;
+  const hr=new Date(D.t[i]).getHours(); if((hr>=5&&hr<=7)||(hr>=16&&hr<=18)) s+=8;
+  const mv=Math.abs((D.sea[i+1]??D.sea[i])-(D.sea[i-1]??D.sea[i])); if(mv>0.03) s+=5;
+  return Math.max(0,Math.min(100,Math.round(s)));
+}
+async function loadFishing(){
+  const D=await getFishData(), now=new Date(), n=D.t.findIndex(x=>new Date(x)>=new Date(now.getTime()-36e5*0.99))||0, i=Math.max(0,n);
+  const sc=fScoreAt(D,i), mo=moonInfo();
+  const lab=sc>=80?['Sangat baik','#1E9E5A','Kondisi hampir ideal. Saatnya memancing!']:sc>=60?['Baik','#4C9F38','Cukup bagus, pilih jam terbaik di bawah.']:sc>=40?['Cukup','#E39B00','Bisa memancing, tetap waspada ombak dan angin.']:sc>=20?['Kurang baik','#D9731F','Ombak atau angin kurang bersahabat.']:['Jangan memancing','#D63B2F','Berbahaya. Tunda dulu.'];
+  $('#fRing').style.setProperty('--p',sc); $('#fRing').style.setProperty('--c',lab[1]);
+  $('#fScore').textContent=sc; $('#fLabel').textContent=lab[0]; $('#fWhy').textContent=lab[2];
+  // grafik jam
+  const idx=[]; for(let k=0;k<14&&i+k<D.t.length;k++) idx.push(i+k);
+  const sco=idx.map(j=>fScoreAt(D,j)), rank=sco.map((v,k)=>[v,k]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).slice(0,3).filter(x=>x[0]>=50).map(x=>x[1]);
+  $('#fBars').innerHTML=sco.map((v,k)=>`<i class="${rank.includes(k)?'best':''}" style="height:${Math.max(8,v)}%" title="${v}"></i>`).join('');
+  $('#fHrs').innerHTML=idx.map(j=>`<span>${String(new Date(D.t[j]).getHours()).padStart(2,'0')}</span>`).join('');
+  const bj=idx.filter((j,k)=>rank.includes(k)).map(j=>String(new Date(D.t[j]).getHours()).padStart(2,'0')+'.00');
+  $('#fBest').textContent=bj.length?'Jam emas: '+bj.join(', ')+' (batang emas pada grafik).':'Belum ada jam yang ideal dalam 14 jam ke depan.';
+  // pasang surut
+  const fut=D.sea.slice(i), hi=fut.findIndex((v,k)=>k>0&&v>fut[k-1]&&v>=(fut[k+1]??v)), lo=fut.findIndex((v,k)=>k>0&&v<fut[k-1]&&v<=(fut[k+1]??v));
+  const hh=k=>k<0?'–':String(new Date(D.t[i+k]).getHours()).padStart(2,'0')+'.00';
+  const wave=D.wave[i]??0.6, wind=D.wind[i]??12, pop=D.pop[i]??10, mv=Math.abs((D.sea[i+1]??0)-(D.sea[i-1]??0));
+  const clear= wave<0.6&&pop<30?'Jernih':wave<1.0?'Agak keruh':'Keruh';
+  const flow = mv>0.06?'Kuat':mv>0.03?'Sedang':'Lemah (air tenang)';
+  $('#kSst').textContent=(D.sst[i]??29.5).toFixed(1)+'°C'; $('#kWave').textContent=wave.toFixed(1)+' m';
+  $('#kClear').textContent=clear; $('#kRain').textContent=Math.round(pop)+'%'; $('#kWind').textContent=Math.round(wind)+' km/j';
+  $('#kPres').textContent=Math.round(D.pres[i]??1010)+' hPa'; $('#kHigh').textContent=hh(hi); $('#kLow').textContent=hh(lo);
+  $('#kMoon').textContent=mo.e+' '+mo.n; $('#kFlow').textContent=flow;
+  $('#fSrc').textContent=(D.live?'Sumber: Open-Meteo (data langsung). ':'Tidak ada internet – data contoh. ')+'Pasang surut dan kejernihan adalah perkiraan; cek BMKG/Dishidros untuk data resmi.';
+  const tips=[
+    ['🕔','Waktu terbaik biasanya subuh dan sore, saat air bergerak dan suhu lebih sejuk.'],
+    ['🌊',hi>=0&&lo>=0?`Air bergerak paling aktif menjelang pasang (${hh(hi)}) dan surut (${hh(lo)}) – ikan mudah makan.`:'Pilih saat air mulai naik atau turun, hindari air diam.'],
+    [mo.e,mo.strong?'Bulan '+mo.n.toLowerCase()+': arus cenderung kuat, ikan aktif pada malam hari. Siapkan pemberat lebih berat.':'Fase bulan biasa: arus sedang, fokus pada jam subuh dan sore.'],
+    ['🎣',clear==='Jernih'?'Air jernih: pakai senar lebih halus dan umpan alami berukuran kecil.':'Air agak keruh: umpan beraroma kuat (udang, cacing laut) lebih efektif.'],
+    ['🐟','Target umum di pantai dan muara Pantura: baronang, kakap putih, belanak, dan kerapu muda. Aturan tiap lokasi bisa berbeda.']
+  ];
+  $('#fTips').innerHTML=tips.map(t=>`<div class="tip">${t[0]} ${t[1]}</div>`).join('');
+}
+
+
+/* =====================================================================
+   SOUND EFFECT – dibuat dengan Web Audio API (tanpa file audio)
+   Ombak, angin pantai, burung camar + bunyi tombol.
+   Suara baru bisa mulai setelah pengguna menekan tombol "Mulai".
+   ===================================================================== */
+const SFX=(()=>{
+  let ctx,master,windG,waveG,gullT,lvl=0,on=store.get('sound',true);
+  const brown=()=>{const n=ctx.sampleRate*6,b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=(l+0.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}return b};
+  const white=()=>{const n=ctx.sampleRate*4,b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return b};
+  const loop=buf=>{const s=ctx.createBufferSource();s.buffer=buf;s.loop=true;s.start();return s};
+  const lfo=(f,depth,param)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.value=depth;o.connect(g);g.connect(param);o.start()};
+  function build(){
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    master=ctx.createGain(); master.gain.value=0; master.connect(ctx.destination);
+    const wl=ctx.createBiquadFilter(); wl.type='lowpass'; wl.frequency.value=700;           // ombak
+    waveG=ctx.createGain(); waveG.gain.value=0.30;
+    loop(brown()).connect(wl).connect(waveG).connect(master);
+    lfo(0.10,0.22,waveG.gain); lfo(0.037,0.08,waveG.gain); lfo(0.10,220,wl.frequency);
+    const wf=ctx.createBiquadFilter(); wf.type='bandpass'; wf.frequency.value=520; wf.Q.value=0.7; // angin
+    windG=ctx.createGain(); windG.gain.value=0.06;
+    loop(white()).connect(wf).connect(windG).connect(master);
+    lfo(0.06,260,wf.frequency); lfo(0.045,0.03,windG.gain);
+  }
+  function level(l){ lvl=l; if(!ctx) return; const t=ctx.currentTime;
+    windG.gain.setTargetAtTime([0.06,0.12,0.22][l],t,1.5); waveG.gain.setTargetAtTime([0.30,0.38,0.50][l],t,1.5); }
+  function gull(){
+    if(!on||!ctx||ctx.state!=='running') return;
+    const t=ctx.currentTime, n=2+Math.floor(Math.random()*2);
+    for(let k=0;k<n;k++){
+      const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter(),s=t+k*0.32;
+      o.type='sawtooth';
+      o.frequency.setValueAtTime(1500,s); o.frequency.exponentialRampToValueAtTime(2100,s+0.08); o.frequency.exponentialRampToValueAtTime(1100,s+0.26);
+      f.type='bandpass'; f.frequency.value=1700; f.Q.value=2;
+      g.gain.setValueAtTime(0,s); g.gain.linearRampToValueAtTime(0.05,s+0.04); g.gain.exponentialRampToValueAtTime(0.001,s+0.28);
+      o.connect(f); f.connect(g); g.connect(master); o.start(s); o.stop(s+0.3);
+    }
+  }
+  const schedule=()=>{ clearTimeout(gullT); gullT=setTimeout(()=>{gull();schedule()},9000+Math.random()*12000); };
+  function tone(f,d,type='sine',v=0.1,delay=0){
+    if(!on||!ctx) return;
+    const t=ctx.currentTime+delay,o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=type; o.frequency.value=f;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+0.01); g.gain.exponentialRampToValueAtTime(0.001,t+d);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+d+0.02);
+  }
+  function play(k){
+    if(k==='tap'){ tone(520,.07,'sine',.09); }
+    else if(k==='nav'){ tone(440,.08,'sine',.08); tone(660,.1,'sine',.07,.05); }
+    else if(k==='ok'){ tone(660,.14,'sine',.1); tone(880,.14,'sine',.1,.1); tone(1320,.25,'sine',.07,.2); }
+    else if(k==='warn'){ tone(300,.18,'triangle',.16); tone(300,.18,'triangle',.16,.26); }
+  }
+  function start(){
+    if(!on) return; if(!ctx) build(); ctx.resume();
+    master.gain.setTargetAtTime(0.8,ctx.currentTime,1.2); level(lvl); schedule();
+  }
+  function paint(){ const b=$('#tSound'); b.textContent=on?'🔊':'🔇'; b.setAttribute('aria-pressed',on); }
+  function toggle(){
+    on=!on; store.set('sound',on); paint();
+    if(on) start(); else if(ctx){ master.gain.setTargetAtTime(0,ctx.currentTime,0.3); clearTimeout(gullT); }
+  }
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('button,a.btn,.chip'); if(!b||b.id==='tSound'||b.id==='startBtn') return;
+    play(b.closest('nav')?'nav':'tap');
+  },true);
+  document.addEventListener('visibilitychange',()=>{ if(!ctx) return; document.hidden ? ctx.suspend() : (on && ctx.resume()); });
+  $('#tSound').onclick=toggle; paint();
+  return {start,play,level};
+})();
+
+/* ---------- mulai ---------- */
+$('#startBtn').onclick = () => { $('#splash').classList.add('hide'); SFX.start(); SFX.play('ok'); };
+renderChips(); renderPrices(); renderLapak(); renderNotes(); renderReports(); applyLang(); loadSea(); loadFishing();
+const first = location.hash.replace('#',''); if(['home','harga','lapak','mancing','catatan','lapor'].includes(first)) go(first);
+</script>
+</body>
+</html>
